@@ -17,6 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="의약품 이름"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
         <TextView
@@ -30,6 +31,7 @@
         <!-- 투약량 -->
         <TextView
             android:id="@+id/medicationDosage"
+            android:textSize="20sp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="투약량"
@@ -41,6 +43,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="투약량"
+            android:textSize="20sp"
             android:textColor="@color/textPrimary"
             android:paddingBottom="5dp" />
 
@@ -50,6 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="복용 횟수"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -67,6 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="성분"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -84,6 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="제형"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -101,6 +107,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="효과"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -118,6 +125,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="주의사항"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -135,6 +143,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="메모"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -143,6 +152,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="메모"
+            android:textSize="20sp"
             android:textColor="@color/textPrimary"
             android:paddingBottom="5dp" />
 
@@ -152,6 +162,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="부작용"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -169,6 +180,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="부작용 여부"
+            android:textSize="20sp"
             android:textColor="@color/text_highlight"
             android:paddingBottom="5dp" />
 
@@ -193,9 +205,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:background="@drawable/rounded_button"
                 android:text="삭제"
-                android:textColor="@color/textPrimary"
-                android:background="@drawable/rounded_button" />
+                android:textSize="20sp"
+                android:textColor="@color/textPrimary" />
 
             <Button
                 android:id="@+id/editButton"
@@ -204,6 +217,7 @@
                 android:layout_weight="1"
                 android:layout_marginLeft="5dp"
                 android:text="수정"
+                android:textSize="20sp"
                 android:textColor="@color/textPrimary"
                 android:background="@drawable/rounded_button" />
 
@@ -214,6 +228,7 @@
                 android:layout_weight="1"
                 android:layout_marginLeft="5dp"
                 android:text="메모"
+                android:textSize="20sp"
                 android:textColor="@color/textPrimary"
                 android:background="@drawable/rounded_button" />
         </LinearLayout>

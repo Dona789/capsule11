@@ -16,6 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="등록 일시"
+            android:textSize="18sp"
             android:textColor="@color/textPrimary" />
 
         <LinearLayout
@@ -30,6 +31,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="수축기"
+                android:textSize="18sp"
                 android:textColor="@color/textPrimary" />
 
             <TextView
@@ -38,6 +40,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="이완기"
+                android:textSize="18sp"
                 android:textColor="@color/textPrimary" />
         </LinearLayout>
 
@@ -52,7 +55,9 @@
                 android:layout_weight="1"
                 android:text="삭제"
                 android:layout_marginRight="5dp"
-                android:textColor="@color/textPrimary"
+                android:textStyle="bold"
+                android:textSize="24sp"
+                android:textColor="#FFFFFF"
                 android:background="@drawable/rounded_button" />
 
             <Button
@@ -62,7 +67,9 @@
                 android:layout_weight="1"
                 android:text="수정"
                 android:layout_marginLeft="5dp"
-                android:textColor="@color/textPrimary"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
                 android:background="@drawable/rounded_button" />
         </LinearLayout>
     </LinearLayout>

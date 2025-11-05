@@ -7,24 +7,31 @@
     android:layout_height="match_parent">
 
     <LinearLayout
-        android:background="@drawable/card_background"
         android:layout_width="match_parent"
         android:layout_height="300dp"
-        android:orientation="horizontal"
         android:layout_gravity="center"
+        android:background="@drawable/card_background"
+        android:orientation="horizontal"
         android:padding="28dp"
         android:radius="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" >
+        app:layout_constraintVertical_bias="0.454"
+        tools:layout_editor_absoluteX="-16dp">
+
+        <!-- 기존 ImageView 교체 -->
+        <!-- drawable 참조 아님 -->/>                             <!-- 강제 색 입히기 제거 -->
+
 
         <ImageView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@drawable/ic_pill"
-            android:tint="#673AB7"
-            android:contentDescription="@string/desc_pill_icon"
-            tools:ignore="UseAppTint"
-            android:layout_gravity="center_vertical" />
+            android:id="@+id/pillIcon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center_vertical"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/pill"
+            app:tint="@null" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -37,27 +44,27 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="가장 오래 복용 중인 의약품"
-                android:textStyle="bold"
-                android:textSize="18sp"
-                android:textColor="@color/textPrimary" />
+                android:textColor="@color/textPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/medicationName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="약품명"
-                android:textColor="@color/textSecondary"
+                android:layout_marginTop="4dp"
                 android:lineSpacingExtra="4dp"
-                android:layout_marginTop="4dp" />
+                android:text="약품명"
+                android:textColor="@color/textSecondary" />
 
             <TextView
                 android:id="@+id/textEffect"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="&lt; 효과 &gt;"
-                android:textColor="@color/textSecondary"
+                android:layout_marginTop="4dp"
                 android:lineSpacingExtra="4dp"
-                android:layout_marginTop="4dp" />
+                android:text="&lt; 효과 &gt;"
+                android:textColor="@color/textSecondary" />
 
             <ScrollView
                 android:layout_width="match_parent"
@@ -68,10 +75,10 @@
                     android:id="@+id/medicationEffect"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="효과"
-                    android:textColor="@color/textSecondary"
+                    android:layout_marginTop="4dp"
                     android:lineSpacingExtra="4dp"
-                    android:layout_marginTop="4dp" />
+                    android:text="효과"
+                    android:textColor="@color/textSecondary" />
             </ScrollView>
 
         </LinearLayout>

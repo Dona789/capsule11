@@ -14,4 +14,6 @@
     <string name="desc_view_icon">처방전 보기 아이콘</string>
     <string name="desc_graph_icon">그래프 아이콘</string>
     <string name="desc_alarm_icon">알람 아이콘</string>
+    <string name="confirm">확인</string>
+
 </resources>

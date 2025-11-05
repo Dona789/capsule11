@@ -6,66 +6,156 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="#FFFFFF"
     tools:context=".AddPrescriptionActivity">
 
-    <TextView
-        android:id="@+id/Duration"
-        android:layout_width="match_parent"
+    <!-- 1) 상단 Capsule 로고 -->
+    <ImageView
+        android:id="@+id/appLogo"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="복용 일수"
-        android:textColor="@color/textPrimary"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="32dp"
+        android:src="@drawable/logo"
+        android:adjustViewBounds="true"
+        android:contentDescription="Capsule 로고"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <EditText
-        android:id="@+id/editDuration"
-        android:inputType="numberDecimal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="복용 일수를 입력하세요"
-        android:textColor="@color/textPrimary"
-        android:textColorHint="@color/textSecondary"
-        android:background="@color/background"
-        app:layout_constraintTop_toBottomOf="@id/Duration"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <Button
-        android:id="@+id/editRegDate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="처방전 등록 일자(테스트용 기능)"
-        app:layout_constraintTop_toBottomOf="@id/editDuration"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-
-    <ScrollView
-        android:id="@+id/scrollView"
-        android:layout_width="match_parent"
+    <!-- 2) 흰 카드 전체 영역 -->
+    <LinearLayout
+        android:id="@+id/cardWrapper"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/background"
-        app:layout_constraintTop_toBottomOf="@+id/editRegDate"
-        app:layout_constraintBottom_toTopOf="@+id/buttonContainer">
+        android:orientation="vertical"
+        android:background="@drawable/rounded_button_white"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="16dp"
+        android:elevation="6dp"
+        android:clipToPadding="false"
+        android:clipChildren="false"
+        app:layout_constraintTop_toBottomOf="@id/appLogo"
+        app:layout_constraintBottom_toTopOf="@id/buttonContainer"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
-            android:id="@+id/medicationContainer"
+        <!-- ───── 상단 고정 영역 (스크롤되지 않음) ───── -->
+
+        <!-- 복용일수 제목 -->
+        <TextView
+            android:id="@+id/Duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="복용일수"
+            android:textColor="#000000"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <!-- 복용일수 설명 / 힌트 텍스트 -->
+        <TextView
+            android:id="@+id/durationDescription"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="복용 일수를 입력하세요"
+            android:textColor="#666666"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- 복용일수 입력칸 -->
+        <EditText
+            android:id="@+id/editDuration"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp" />
-    </ScrollView>
+            android:layout_marginBottom="16dp"
+            android:inputType="numberDecimal"
+            android:hint="예: 7"
+            android:textColor="#000000"
+            android:textColorHint="#666666"
+            android:textSize="18sp"
+            android:background="@android:color/transparent"
+            android:padding="0dp" />
 
+        <!-- 등록일자 버튼 -->
+        <!-- id 그대로 editRegDate 유지 -->
+        <Button
+            android:id="@+id/editRegDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="등록 일자 : YYYY-MM-DD"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/rounded_button"
+            android:elevation="4dp"
+            android:stateListAnimator="@null"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ───── 아래는 스크롤되는 영역 ───── -->
+
+        <ScrollView
+            android:id="@+id/scrollView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:overScrollMode="ifContentScrolls"
+            android:fadingEdgeLength="0dp"
+            android:background="#F5F5F5"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:id="@+id/medicationContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 여기 안에 의약품 이름 / 투약량 / 복용 횟수 / 성분 / 제형 / 효과 ... 등
+                     네가 코드로 addView() 하거나 인플레이트하는 항목들이 추가될 영역이야 -->
+
+                <!-- 예시 (샘플 – 실제론 네 코드에서 동적으로 채워질 거야):
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="의약품 이름"
+                    android:textColor="#6200EE"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="의약품 이름을 입력하세요"
+                    android:textColor="#000000"
+                    android:textColorHint="#757575"
+                    android:textSize="16sp"
+                    android:background="@android:color/transparent"
+                    android:paddingBottom="8dp"
+                    android:layout_marginBottom="16dp" />
+                -->
+
+            </LinearLayout>
+        </ScrollView>
+
+    </LinearLayout>
+
+    <!-- 3) 하단 버튼 영역 (id/기능 그대로 둠) -->
     <LinearLayout
         android:id="@+id/buttonContainer"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
-        android:background="@color/background"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp"
+        android:paddingTop="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -73,20 +163,30 @@
         <Button
             android:id="@+id/button_medicationAdd"
             android:layout_width="0dp"
+            android:layout_height="56dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
             android:text="의약품 추가"
-            android:textColor="@color/textPrimary"
-            android:background="@drawable/rounded_button" />
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/rounded_button"
+            android:stateListAnimator="@null"
+            android:elevation="4dp" />
 
         <Button
             android:id="@+id/button_prescriptionRegister"
             android:layout_width="0dp"
+            android:layout_height="56dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:text="처방전 등록"
-            android:textColor="@color/textPrimary"
-            android:background="@drawable/rounded_button" />
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/rounded_button"
+            android:stateListAnimator="@null"
+            android:elevation="4dp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

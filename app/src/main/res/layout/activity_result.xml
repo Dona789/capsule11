@@ -11,7 +11,8 @@
         android:layout_width="match_parent"
         android:layout_height="200dp"
         android:scaleType="fitCenter"
-        android:adjustViewBounds="true" />
+        android:adjustViewBounds="true"
+        android:contentDescription="@null" />
 
     <LinearLayout
         android:id="@+id/resultLayout"
@@ -44,9 +45,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="확인"
+            android:background="@drawable/rounded_button"
             android:enabled="false"
-            android:textColor="@color/textPrimary"
-            android:background="@drawable/rounded_button" />
+            android:text="@string/confirm"
+            android:textStyle="bold"
+            android:textSize="25sp"
+            android:textColor="@color/textPrimary" />
     </LinearLayout>
 </LinearLayout>

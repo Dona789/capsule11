@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ✅ 아래쪽 그림자 효과 -->
+    <item>
+        <shape>
+            <solid android:color="#33000000"/> <!-- 투명한 검은색 그림자 -->
+            <corners android:radius="10dp" />
+            <padding android:top="4dp" /> <!-- 살짝 아래로 내려간 그림자 -->
+        </shape>
+    </item>
+
+    <!-- ✅ 버튼 본체 -->
+    <item android:top="0dp">
+        <shape>
+            <solid android:color="#FFFFFF"/> <!-- 흰색 배경 -->
+            <stroke
+                android:width="2dp"
+                android:color="#E0E0E0"/> <!-- 연한 테두리 -->
+            <corners android:radius="10dp"/> <!-- 살짝만 둥글게 -->
+            <padding
+                android:left="16dp"
+                android:top="14dp"
+                android:right="16dp"
+                android:bottom="14dp"/>
+        </shape>
+    </item>
+
+</layer-list>

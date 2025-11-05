@@ -10,5 +10,6 @@
     <color name="bg_main">#121212</color>
     <color name="text_main">#FFFFFF</color> <!-- 밝은 텍스트 -->
     <color name="text_sub">#CCCCCC</color> <!-- 연한 회색 텍스트 (다크모드용) -->
-    <color name="text_highlight">#BB86FC</color>  <!-- 강조 표시용 텍스트 -->
+    <color name="text_highlight">#BB86FC</color>
+    <color name="buttonSpecial">#AFC5E7</color><!-- 강조 표시용 텍스트 -->
 </resources>
