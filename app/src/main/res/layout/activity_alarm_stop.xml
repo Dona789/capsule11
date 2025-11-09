@@ -8,31 +8,34 @@
     android:background="@color/background"
     android:padding="32dp">
 
+    <!-- 상단 텍스트: 가운데 정렬 -->
     <TextView
         android:id="@+id/prescription"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="196dp"
         android:gravity="center"
         android:text="처방전 이름"
         android:textColor="@color/textPrimary"
-        android:textSize="30dp"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- 중앙 버튼: 텍스트 아래에 배치 -->
     <Button
         android:id="@+id/btnStopAlarm"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="136dp"
+        android:layout_height="79dp"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/rounded_button"
         android:padding="16dp"
         android:text="알람 끄기"
-        android:textColor="@color/textPrimary"
-        android:background="@drawable/rounded_button"
-        android:textSize="24dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent" />
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/prescription" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

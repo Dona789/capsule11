@@ -33,310 +33,254 @@ import java.util.Locale;
 public class AddPrescriptionActivity extends AppCompatActivity {
 
     private static final String TAG = "AddPrescriptionActivity";
-    //SQL 쿼리를 위한 각 엔티티의 레파지터리 변수 선언
+
+    // Repositories
     private PrescriptionRepository prescriptionRepository;
     private MedicationRepository medicationRepository;
     private Prescription_ViewRepository prescription_viewRepository;
     private MedicineTableRepository medicineTableRepository;
     private MedicineNameRepository medicineNameRepository;
-    private List<String> medicineNames = new ArrayList<>(); // 자동완성을 위한 리스트
-    private List<MedicineName> nameList = new ArrayList<>(); // 자동완성을 위한 리스트 2
-    private List<String> ocrMedicineNames = new ArrayList<>(); //ocr에서 추출한 의약품 이름을 담아두는 리스트
 
-    Calendar regDate;
+    // 자동완성
+    private final List<String> medicineNames = new ArrayList<>();
+    private ArrayAdapter<String> adapter; // ★ 전역 어댑터 (null-safe 처리)
 
-    private ArrayAdapter<String> adapter; //전역 어댑터 선언
+    // OCR에서 넘어온 이름들
+    private ArrayList<String> ocrMedicineNames = new ArrayList<>();
+
+    // 날짜
+    private Calendar regDate;
+
+    // View refs
+    private LinearLayout medicationContainer;
+    private ScrollView scrollView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_add_prescription);
-        // 레파지터리 객체 생성 및 초기화
+
+        // 레포지토리
         prescriptionRepository = new PrescriptionRepository(getApplication());
         medicationRepository = new MedicationRepository(getApplication());
         prescription_viewRepository = new Prescription_ViewRepository(getApplication());
         medicineTableRepository = new MedicineTableRepository(getApplication());
         medicineNameRepository = new MedicineNameRepository(getApplication());
 
+        // 시스템 인셋
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        new Thread(() -> {
-            nameList = medicineNameRepository.getAllMedicineNames(); //의약품 이름 목록을 조회해서 medicineNames 문자열 리스트에 추가.
+        medicationContainer = findViewById(R.id.medicationContainer);
+        scrollView = findViewById(R.id.scrollView);
 
+        // ★ 어댑터는 비어 있어도 먼저 준비 → NPE 방지
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, medicineNames);
+
+        // 자동완성 데이터 로드
+        new Thread(() -> {
+            List<MedicineName> all = medicineNameRepository.getAllMedicineNames();
             runOnUiThread(() -> {
-                for (MedicineName name : nameList) {
-                    medicineNames.add(name.getName());
+                for (MedicineName mn : all) {
+                    medicineNames.add(mn.getName());
                 }
-                // 자동완성을 위한 어댑터 선언
-                adapter = new ArrayAdapter<>(
-                        AddPrescriptionActivity.this,
-                        android.R.layout.simple_dropdown_item_1line,
-                        medicineNames
-                );
+                adapter.notifyDataSetChanged();
             });
         }).start();
 
-        LinearLayout medicationContainer = findViewById(R.id.medicationContainer); //의약품 컨테이너 불러오기
+        // OCR에서 넘어온 이름 리스트
+        ArrayList<String> incoming = getIntent().getStringArrayListExtra("medicine_names");
+        if (incoming != null) ocrMedicineNames = incoming;
 
+        // ★ OCR로 넘어온 의약품들 카드 자동 생성
+        if (!ocrMedicineNames.isEmpty()) {
+            for (String rawName : ocrMedicineNames) {
+                inflateMedicationCard(rawName); // 이름 프리필
+            }
+            // 맨 아래로 스크롤
+            scrollToBottom();
+        }
 
+        // 의약품 추가 버튼
+        Button medicationAdd = findViewById(R.id.button_medicationAdd);
+        medicationAdd.setOnClickListener(v -> {
+            inflateMedicationCard(null); // 빈 카드
+            scrollToBottom();
+        });
 
-        // Result 액티비티에서 넘어온 경우, 의약품 개수 만큼 동적으로 의약품 프레임 생성 후, UI 초기화
-        ocrMedicineNames  = getIntent().getStringArrayListExtra("medicine_names"); //Result 액티비티에서 OCR 추출한 의약품 목록 받아오기
-        if (ocrMedicineNames  != null && !ocrMedicineNames .isEmpty()) {
-            for (String medicineName : ocrMedicineNames ) {
+        // 등록 일자 버튼
+        regDate = Calendar.getInstance();
+        Button regDateButton = findViewById(R.id.editRegDate);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.KOREAN);
+        regDateButton.setText("등록 일자: " + sdf.format(regDate.getTime()));
+        regDateButton.setOnClickListener(v -> showDatePicker(regDate, regDateButton, "등록 일자: "));
 
-                String norName = CommonMethod.normalizeWord(medicineName); //DB 조회를 위한 의약품 이름 정규화
+        // 처방전 등록
+        Button prescriptionRegister = findViewById(R.id.button_prescriptionRegister);
+        prescriptionRegister.setOnClickListener(v -> onRegister());
+    }
 
+    // ★ 카드 1개 inflate + 바인딩
+    private void inflateMedicationCard(String prefillName) {
+        View card = LayoutInflater.from(this).inflate(R.layout.medication_frame, medicationContainer, false);
+
+        AutoCompleteTextView nameEditText = card.findViewById(R.id.editmedicationName);
+        EditText dosageEditText = card.findViewById(R.id.editmedicationDosage);
+        EditText frequencyEditText = card.findViewById(R.id.editmedicationFrequency);
+        TextView vIng = card.findViewById(R.id.viewmedicationIngredients);
+        TextView vApp = card.findViewById(R.id.viewmedicationAppearance);
+        TextView vEff = card.findViewById(R.id.viewmedicationEffects);
+        TextView vCau = card.findViewById(R.id.viewmedicationCaution);
+
+        // 자동완성 연결
+        nameEditText.setAdapter(adapter);
+        nameEditText.setThreshold(1);
+
+        // ★ 이름 변경될 때마다 성분/제형/효과/주의 조회해서 채우기
+        nameEditText.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                String input = s.toString().trim();
+                if (input.isEmpty()) {
+                    vIng.setText(""); vApp.setText(""); vEff.setText(""); vCau.setText("");
+                    return;
+                }
+                String normalized = CommonMethod.normalizeWord(input);
                 new Thread(() -> {
-                    MedicineTable medicineTable = medicineTableRepository.getMedicationByName(norName);
-
+                    MedicineTable mt = medicineTableRepository.getMedicationByName(normalized);
                     runOnUiThread(() -> {
-                        LayoutInflater inflater = LayoutInflater.from(AddPrescriptionActivity.this); //현재 Activity의 Context를 기반으로 LayoutInflater 객체를 생성.
-                        View medicationFrame = inflater.inflate(R.layout.medication_frame, medicationContainer, false); // medication_frame을 메모리에 로드해서 자바에서 사용가능한 View 객체로 변환함.
-                        medicationContainer.addView(medicationFrame);
-
-                        AutoCompleteTextView nameEditText = medicationFrame.findViewById(R.id.editmedicationName);
-                        nameEditText.setAdapter(adapter);
-                        nameEditText.setThreshold(1);
-                        nameEditText.addTextChangedListener(new TextWatcher() {
-                            @Override
-                            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                                // 입력 전 상태
-                            }
-
-                            @Override
-                            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                                // 입력 중 상태
-                            }
-
-                            @Override
-                            public void afterTextChanged(Editable s) {
-                                // 입력 완료 후 상태
-                                String inputName = s.toString().trim();
-                                String normalized = CommonMethod.normalizeWord(inputName);
-
-                                new Thread(() -> {
-                                    MedicineTable updatedMedicine = medicineTableRepository.getMedicationByName(normalized);
-                                    runOnUiThread(() -> {
-                                        TextView viewmedicationIngredients = medicationFrame.findViewById(R.id.viewmedicationIngredients);
-                                        TextView viewmedicationAppearance = medicationFrame.findViewById(R.id.viewmedicationAppearance);
-                                        TextView viewmedicationEffects = medicationFrame.findViewById(R.id.viewmedicationEffects);
-                                        TextView viewmedicationCaution = medicationFrame.findViewById(R.id.viewmedicationCaution);
-
-                                        if (updatedMedicine != null) {
-                                            viewmedicationIngredients.setText(updatedMedicine.getIngredients());
-                                            viewmedicationAppearance.setText(updatedMedicine.getAppearance());
-                                            viewmedicationEffects.setText(updatedMedicine.getEffects());
-                                            viewmedicationCaution.setText(updatedMedicine.getCaution());
-                                        } else {
-                                            // 찾는 약품 없을 때는 모두 초기화
-                                            viewmedicationIngredients.setText("");
-                                            viewmedicationAppearance.setText("");
-                                            viewmedicationEffects.setText("");
-                                            viewmedicationCaution.setText("");
-                                        }
-                                    });
-                                }).start();
-                            }
-                        });
-
-                        TextView viewmedicationIngredients = medicationFrame.findViewById(R.id.viewmedicationIngredients);
-                        TextView viewmedicationAppearance = medicationFrame.findViewById(R.id.viewmedicationAppearance);
-                        TextView viewmedicationEffects = medicationFrame.findViewById(R.id.viewmedicationEffects);
-                        TextView viewmedicationCaution = medicationFrame.findViewById(R.id.viewmedicationCaution);
-
-                        if (medicineTable != null) {
-                            nameEditText.setText(medicineName);
-                            viewmedicationIngredients.setText(medicineTable.getIngredients());
-                            viewmedicationAppearance.setText(medicineTable.getAppearance());
-                            viewmedicationEffects.setText(medicineTable.getEffects());
-                            viewmedicationCaution.setText(medicineTable.getCaution());
+                        if (mt != null) {
+                            vIng.setText(nz(mt.getIngredients()));
+                            vApp.setText(nz(mt.getAppearance()));
+                            vEff.setText(nz(mt.getEffects()));
+                            vCau.setText(nz(mt.getCaution()));
+                        } else {
+                            vIng.setText(""); vApp.setText(""); vEff.setText(""); vCau.setText("");
                         }
                     });
                 }).start();
-
-//                // 스크롤이 자동으로 아래로 이동하도록 설정 (이제 필요 없음)
-//                final ScrollView scrollView = findViewById(R.id.scrollView); // 스크롤뷰 불러오기
-//                scrollView.post(new Runnable() { // UI 업데이트시 동작
-//                    @Override
-//                    public void run() {
-//                        scrollView.fullScroll(ScrollView.FOCUS_DOWN); //화면을 아래로 스크롤
-//                    }
-//                });
             }
+        });
+
+        // ★ OCR에서 온 이름이 있으면 프리필 + 즉시 정보 채우기
+        if (prefillName != null && !prefillName.trim().isEmpty()) {
+            String showName = prefillName.trim();
+            nameEditText.setText(showName);
+            nameEditText.setSelection(showName.length()); // 커서 끝으로
+            String normalized = CommonMethod.normalizeWord(showName);
+            new Thread(() -> {
+                MedicineTable mt = medicineTableRepository.getMedicationByName(normalized);
+                runOnUiThread(() -> {
+                    if (mt != null) {
+                        vIng.setText(nz(mt.getIngredients()));
+                        vApp.setText(nz(mt.getAppearance()));
+                        vEff.setText(nz(mt.getEffects()));
+                        vCau.setText(nz(mt.getCaution()));
+                    } else {
+                        vIng.setText(""); vApp.setText(""); vEff.setText(""); vCau.setText("");
+                    }
+                });
+            }).start();
         }
 
-        // 의약품 프레임 동적 생성 버튼
-        Button medicationAdd = findViewById(R.id.button_medicationAdd); //버튼 불러오기
-
-        medicationAdd.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) { //버튼 누르면 새로운 프레임 생성
-                LayoutInflater inflater = LayoutInflater.from(AddPrescriptionActivity.this); //현재 Activity의 Context를 기반으로 LayoutInflater 객체를 생성.
-                View medicationFrame = inflater.inflate(R.layout.medication_frame, medicationContainer, false); // medication_frame을 메모리에 로드해서 자바에서 사용가능한 View 객체로 변환함.
-
-                medicationContainer.addView(medicationFrame); //로드한 medication_frame을 medicationContainer에 추가
-                //위 메서드들 동작 원리 : 현재 액티비티의 context를 기반으로 LayoutInflater 객체 생성. -> 다른 레이아웃을 inflater 객체로 로드해서 view 객체로 변환 -> 새로만든 view 객체를 현재 레이아웃에 추가.
-
-
-                AutoCompleteTextView nameEditText = medicationFrame.findViewById(R.id.editmedicationName);
-                nameEditText.setAdapter(adapter); //어댑터 연결
-                nameEditText.setThreshold(1); // 1글자 입력 시 자동완성 시작
-                nameEditText.addTextChangedListener(new TextWatcher() {
-                    @Override
-                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                        // 입력 전 상태
-                    }
-
-                    @Override
-                    public void onTextChanged(CharSequence s, int start, int before, int count) {
-                        // 입력 중 상태
-                    }
-
-                    @Override
-                    public void afterTextChanged(Editable s) {
-                        // 입력 완료 후 상태
-                        String inputName = s.toString().trim();
-                        String normalized = CommonMethod.normalizeWord(inputName);
-
-                        new Thread(() -> {
-                            MedicineTable updatedMedicine = medicineTableRepository.getMedicationByName(normalized);
-                            runOnUiThread(() -> {
-                                TextView viewmedicationIngredients = medicationFrame.findViewById(R.id.viewmedicationIngredients);
-                                TextView viewmedicationAppearance = medicationFrame.findViewById(R.id.viewmedicationAppearance);
-                                TextView viewmedicationEffects = medicationFrame.findViewById(R.id.viewmedicationEffects);
-                                TextView viewmedicationCaution = medicationFrame.findViewById(R.id.viewmedicationCaution);
-
-                                if (updatedMedicine != null) {
-                                    viewmedicationIngredients.setText(updatedMedicine.getIngredients());
-                                    viewmedicationAppearance.setText(updatedMedicine.getAppearance());
-                                    viewmedicationEffects.setText(updatedMedicine.getEffects());
-                                    viewmedicationCaution.setText(updatedMedicine.getCaution());
-                                } else {
-                                    // 찾는 약품 없을 때는 모두 초기화
-                                    viewmedicationIngredients.setText("");
-                                    viewmedicationAppearance.setText("");
-                                    viewmedicationEffects.setText("");
-                                    viewmedicationCaution.setText("");
-                                }
-                            });
-                        }).start();
-                    }
-                });
-
-
-                // 스크롤이 자동으로 아래로 이동하도록 설정
-                final ScrollView scrollView = findViewById(R.id.scrollView); // 스크롤뷰 불러오기
-                scrollView.post(new Runnable() { // UI 업데이트시 동작
-                    @Override
-                    public void run() {
-                        scrollView.fullScroll(ScrollView.FOCUS_DOWN); //화면을 아래로 스크롤
-                    }
-                });
-            }
+        // 길게 눌러 카드 삭제(선택)
+        card.setOnLongClickListener(v -> {
+            medicationContainer.removeView(card);
+            Toast.makeText(this, "의약품 입력 카드를 삭제했습니다.", Toast.LENGTH_SHORT).show();
+            return true;
         });
 
-        // 처방전 등록 일자 설정
-        regDate = Calendar.getInstance(); //현재 액티비티가 생성되는 시점을 기준으로 날짜/시간이 정해짐.
-        Button regDateButton = findViewById(R.id.editRegDate); // 테스트용 기능. 처방전 입력 일자를 수정할 수 있는 기능.
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.KOREAN);
-        regDateButton.setText("등록 일자 :" + sdf.format(regDate.getTime()));
-        regDateButton.setOnClickListener(v -> showDatePicker(regDate, regDateButton, "등록 일자: "));
-
-        //UI기반 데이터베이스 쿼리
-        Button prescriptionRegister = findViewById(R.id.button_prescriptionRegister);
-        prescriptionRegister.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // 현재 날짜를 기반으로 Prescription 객체 생성
-
-                EditText durationEditText = findViewById(R.id.editDuration); //복용 일수를 처방전에 저장하기 위해 값 가져오기
-                String durationStr = durationEditText.getText().toString().trim();
-                int duration = CommonMethod.parseInteger(durationStr);
-
-                if (durationStr.isEmpty() || duration <= 0) { //복용 일수가 없거나 0 이하면 처방전 저장하지 않음.
-                    Toast.makeText(AddPrescriptionActivity.this, "복용 일수를 입력해 주세요", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                // medicationContainer 내부의 모든 프레임 찾기
-                LinearLayout medicationContainer = findViewById(R.id.medicationContainer);
-                int count = medicationContainer.getChildCount(); //동적으로 생성된 medication_frame의 갯수
-
-                List<Medication> validMedications = new ArrayList<>(); //이름이 비어있지 않은 의약품만 필터링 하기 위한 리스트
-
-                for (int i = 0; i < count; i++) {
-                    View frame = medicationContainer.getChildAt(i);
-                    AutoCompleteTextView nameEditText = frame.findViewById(R.id.editmedicationName);
-                    EditText dosageEditText = frame.findViewById(R.id.editmedicationDosage);
-                    EditText frequencyEditText = frame.findViewById(R.id.editmedicationFrequency);
-                    TextView viewmedicationIngredients = frame.findViewById(R.id.viewmedicationIngredients);
-                    TextView viewmedicationAppearance = frame.findViewById(R.id.viewmedicationAppearance);
-                    TextView viewmedicationEffects = frame.findViewById(R.id.viewmedicationEffects);
-                    TextView viewmedicationCaution = frame.findViewById(R.id.viewmedicationCaution);
-
-                    String name = nameEditText.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(AddPrescriptionActivity.this, "빈 의약품 이름이 있습니다", Toast.LENGTH_SHORT).show();
-                        return;  //의약품 이름이 비면 반복문 자체를 종료?
-                    }
-
-                    int dosage = CommonMethod.parseInteger(dosageEditText.getText().toString().trim());
-                    int frequency = CommonMethod.parseInteger(frequencyEditText.getText().toString().trim());
-                    String ingredients = viewmedicationIngredients.getText().toString();
-                    String appearance = viewmedicationAppearance.getText().toString();
-                    String effects = viewmedicationEffects.getText().toString();
-                    String caution = viewmedicationCaution.getText().toString();
-
-                    Medication medication = new Medication();
-                    medication.setName(name);
-                    medication.setDosage(dosage);
-                    medication.setFrequency(frequency);
-                    medication.setIngredients(ingredients);
-                    medication.setAppearance(appearance);
-                    medication.setEffects(effects);
-                    medication.setCaution(caution);
-                    medication.setMemo(null);
-                    medication.setSideeffct(null);
-                    medication.setSe_existence(false);
-
-                    validMedications.add(medication); // 이름이 있는 약만 리스트에 추가
-                }
-
-                // 위 두 검사를 통과하면 처방전과 의약품 정보 저장.
-                Date selectedDate = regDate.getTime();
-                Prescription prescription = new Prescription(selectedDate);
-                prescription.setDuration(duration);
-
-                long prescriptionId = prescriptionRepository.insert(prescription);
-
-                for (Medication med : validMedications) {
-                    long medicationId = medicationRepository.insert(med);
-                    Prescription_View relation = new Prescription_View((int) prescriptionId, (int) medicationId);
-                    prescription_viewRepository.insert(relation);
-                }
-                // UI 스레드에서 실행해야 할 작업만 남김
-                // runOnUiThread(() -> { ... }); 을 사용하지 않는 이유는 레파지터리를 통해 쿼리 작업만 백그라운드에서 동작하도록 했기 때문.
-                // 레파치터리가 없었으면 위에 쿼리 관련 코드들은 전부 new Thread()를 통해 새로운 스레드에서 작업해야함.
-                // 새로운 스레드는 백그라운드에서 동작해야 쿼리 작업중 앱이 멈춘는걸 방지할 수 있는데, 백그라운드 스레드에서 Toast를 사용하면 크래시 뜸.
-                // Toast는 일시적인 메시지를 띄워주는 기능을 수행하는데 UI관련 메서드이기 때문에 반드시 메인스레드(포어그라운드)에서 작동해야함.
-                Toast.makeText(AddPrescriptionActivity.this, "처방전이 등록되었습니다!", Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(AddPrescriptionActivity.this, MainActivity.class);
-                startActivity(intent);
-                finish();
-            }
-        });
-
+        medicationContainer.addView(card);
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
+    // ★ 등록 버튼 로직: 모든 카드 값 수집 → 검증 → 저장
+    private void onRegister() {
+        EditText durationEditText = findViewById(R.id.editDuration);
+        String durationStr = durationEditText.getText().toString().trim();
+        int duration = CommonMethod.parseInteger(durationStr);
+
+        if (durationStr.isEmpty() || duration <= 0) {
+            Toast.makeText(this, "복용 일수를 입력해 주세요", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int count = medicationContainer.getChildCount();
+        if (count == 0) {
+            Toast.makeText(this, "의약품을 한 개 이상 추가해 주세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        List<Medication> meds = new ArrayList<>();
+
+        for (int i = 0; i < count; i++) {
+            View frame = medicationContainer.getChildAt(i);
+
+            AutoCompleteTextView nameEditText = frame.findViewById(R.id.editmedicationName);
+            EditText dosageEditText = frame.findViewById(R.id.editmedicationDosage);
+            EditText frequencyEditText = frame.findViewById(R.id.editmedicationFrequency);
+            TextView vIng = frame.findViewById(R.id.viewmedicationIngredients);
+            TextView vApp = frame.findViewById(R.id.viewmedicationAppearance);
+            TextView vEff = frame.findViewById(R.id.viewmedicationEffects);
+            TextView vCau = frame.findViewById(R.id.viewmedicationCaution);
+
+            String name = nz(nameEditText.getText().toString()).trim();
+            if (name.isEmpty()) {
+                Toast.makeText(this, "빈 의약품 이름이 있습니다", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            int dosage = CommonMethod.parseInteger(nz(dosageEditText.getText().toString()).trim());
+            int frequency = CommonMethod.parseInteger(nz(frequencyEditText.getText().toString()).trim());
+
+            // ★ 최소 검증(원하면 더 강하게)
+            if (dosage <= 0) {
+                Toast.makeText(this, "투약량을 올바르게 입력해 주세요", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (frequency <= 0) {
+                Toast.makeText(this, "복용 횟수를 올바르게 입력해 주세요", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Medication m = new Medication();
+            m.setName(name);
+            m.setDosage(dosage);
+            m.setFrequency(frequency);
+            m.setIngredients(nz(vIng.getText().toString()));
+            m.setAppearance(nz(vApp.getText().toString()));
+            m.setEffects(nz(vEff.getText().toString()));
+            m.setCaution(nz(vCau.getText().toString()));
+            m.setMemo(null);
+            m.setSideeffct(null);
+            m.setSe_existence(false);
+            meds.add(m);
+        }
+
+        // 처방전/의약품 저장 (레포지토리 구현에 따라 백그라운드에서 동작한다고 가정)
+        Date selectedDate = regDate.getTime();
+        Prescription prescription = new Prescription(selectedDate);
+        prescription.setDuration(duration);
+
+        long prescriptionId = prescriptionRepository.insert(prescription);
+        for (Medication med : meds) {
+            long medicationId = medicationRepository.insert(med);
+            Prescription_View relation = new Prescription_View((int) prescriptionId, (int) medicationId);
+            prescription_viewRepository.insert(relation);
+        }
+
+        Toast.makeText(this, "처방전이 등록되었습니다!", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
+    }
+
+    private void scrollToBottom() {
+        if (scrollView == null) return;
+        scrollView.post(() -> scrollView.fullScroll(ScrollView.FOCUS_DOWN));
     }
 
     private void showDatePicker(Calendar target, Button button, String prefix) {
@@ -351,36 +295,20 @@ public class AddPrescriptionActivity extends AppCompatActivity {
 
         dialog.show();
     }
+
+    // (네 CommonMethod.normalizeWord 를 주로 사용하므로 여긴 보조용)
     private String normalizeMedicineName(String name) {
         if (name == null) return "";
-
-        // 1. 기본 정규화: 앞뒤 공백 제거
         name = name.trim();
-
-        // 2. 괄호와 그 내용 제거
         name = name.replaceAll("\\(.*?\\)", "").trim();
-
-        // 3. 언더스코어(_)와 그 이후 내용 제거
         name = name.replaceAll("_.*$", "").trim();
-
-        // 4. 추가 공백 제거
         name = name.replaceAll("\\s+", " ").trim();
-
-        // 5. 숫자 이후의 문자열 모두 제거
         name = name.replaceAll("\\d.*$", "").trim();
-
-        // 6. 특수문자 제거 (한글, 영문만 남김)
         name = name.replaceAll("[^가-힣a-zA-Z]", "").trim();
-
-        // 7. 마지막 언더스코어 제거
         name = name.replaceAll("_$", "").trim();
-
         Log.d(TAG, "정규화된 약품명: " + name);
         return name;
     }
 
+    private String nz(String s) { return s == null ? "" : s; }
 }
-
-
-
-

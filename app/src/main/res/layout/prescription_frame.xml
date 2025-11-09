@@ -1,118 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="24dp"
-    android:paddingEnd="24dp"
-    android:paddingTop="24dp"
-    android:paddingBottom="0dp">
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="24dp"
+    android:orientation="vertical"
+    android:background="#E8F3FF"
+    android:padding="16dp">
 
-    <!-- 연한 파란 카드 박스 -->
+    <!-- 1줄: ID / 등록일자 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#E8F3FF"
-        android:padding="16dp"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal">
 
-        <!-- 첫 줄: 처방전 ID / 등록일자 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp"
-            android:textStyle="bold" >
-
-            <TextView
-                android:id="@+id/prescriptionId"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="처방전 ID"
-                android:textColor="#000000"
-                android:textSize="18sp"
-                android:layout_marginEnd="16dp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/prescriptionDate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="등록일자"
-                android:textColor="#000000"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- 두 번째 줄: 의약품 -->
         <TextView
-            android:id="@+id/medications"
+            android:id="@+id/prescriptionId"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="의약품"
-            android:textColor="#000000"
-            android:textSize="20sp"
-            android:layout_marginBottom="12dp"
+            android:text="처방전 ID : 1"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginEnd="12dp"/>
+
+        <TextView
+            android:id="@+id/prescriptionDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="등록 일자 : 2025-10-27"
+            android:textStyle="bold"
+            android:textSize="16sp"/>
+    </LinearLayout>
+
+    <!-- 2줄: 의약품 -->
+    <TextView
+        android:id="@+id/medications"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="의약품 : 3"
+        android:textSize="16sp"
+        android:maxLines="2"
+        android:ellipsize="end"/>
+
+    <!-- 3줄: 복용일수 + 버튼들 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:baselineAligned="false">
+
+        <TextView
+            android:id="@+id/prescriptionDuration"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="복용일수 : 3"
+            android:textSize="16sp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+
+        <Button
+            android:id="@+id/detail"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/rounded_button_special"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="자세히"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- 세 번째 줄: 복용일수 + 버튼 2개 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="start|center_vertical">
-
-            <!-- 복용일수 -->
-            <TextView
-                android:id="@+id/prescriptionDuration"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="복용일수"
-                android:textColor="#000000"
-                android:textSize="20sp"
-                android:layout_marginEnd="16dp"
-                android:textStyle="bold" />
-
-            <!-- 버튼들 오른쪽에 나란히 -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/detail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:background="@drawable/rounded_button_special"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="24dp"
-                    android:paddingVertical="10dp"
-                    android:text="자세히"
-                    android:textColor="#FFFFFF"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:backgroundTint="#AFC9E6"/>
-
-                <Button
-                    android:id="@+id/alarm"
-                    android:layout_width="96dp"
-
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/rounded_button_special"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="24dp"
-                    android:paddingVertical="10dp"
-                    android:text="알람"
-                    android:textColor="#FFFFFF"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    />
-
-            </LinearLayout>
-
-        </LinearLayout>
+        <Button
+            android:id="@+id/alarm"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@drawable/rounded_button_special"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="알람"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
-</FrameLayout>
+
+</LinearLayout>
